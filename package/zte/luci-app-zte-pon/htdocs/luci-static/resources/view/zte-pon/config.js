@@ -594,15 +594,16 @@ return view.extend({
 		o.rmempty = true;
 
 		o = s.taboption('identity', form.ListValue, 'oam_operator', _('EPON OAM Profile'),
-			_('Extended OAM dialect used when operating in EPON / 10G-EPON mode.'));
+			_('Default auto uses the China Telecom CTC Ext-OAM chain when the OLT offers it, otherwise falls back to IEEE 802.3ah. Can also force ctc, cmcc, cucc or standard.'));
 		o.depends('mode', 'epon');
 		o.depends('mode', '10gepon_asym');
 		o.depends('mode', '10gepon_sym');
+		o.value('auto', _('Auto (China Telecom CTC when detected)'));
 		o.value('ctc', _('China Telecom (CTC)'));
 		o.value('cmcc', _('China Mobile (CMCC)'));
 		o.value('cucc', _('China Unicom (CUCC)'));
 		o.value('standard', _('IEEE 802.3ah Standard'));
-		o.default = 'ctc';
+		o.default = 'auto';
 		o.rmempty = true;
 
 		o = s.taboption('identity', form.ListValue, 'epon_auth_mode', _('EPON Authentication Mode'),

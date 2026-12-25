@@ -10,7 +10,7 @@
  *  - Secondary RX fallback via AF_PACKET ETH_P_SLOW on pon netdev.
  *
  * Protocol coverage (aligned with OEM oamkernel.ko + exoam_knl_v1):
- *  - Passive IEEE 802.3ah discovery (OAM Config 0x14) + CTC 3.0/2.1/2.0 Ext
+ *  - Passive IEEE 802.3ah discovery (OAM Config 0x14) + CTC 3.0/2.1/2.0 plus OEM g_VerCtrl offer-list Ext
  *    OAM version negotiation (0xfe TLV offer & confirm ACK) + 1:1 keepalive
  *    with constant steady-state Local Revision;
  *  - CTC Triple Churning (ExtOpcode 0x09): 9-byte key (10G-EPON Sym/Asym) or
@@ -77,6 +77,25 @@ static bool oam_profile_is_ieee_only(const struct zte_pond_ctx *ctx)
 	return strcasecmp(ctx->cfg.oam_profile, "ieee") == 0 ||
 	       strcasecmp(ctx->cfg.oam_profile, "standard") == 0;
 }
+
+/*
+ * CTC Ext-OAM version advertisement sets, indexed by OEM g_VerCtrl.
+ * Sources: G7615AV5 UNI V3.0.0P1N2 oamkernel.ko set_exoam_version()
+ * (the "Send To Olt Version" strings) and its factory default g_VerCtrl=0.
+ * 0x20 / 0x13 / 0x01 are mandatory CTC versions (always kept); 0xAA,
+ * 0x30 and 0x21 are the controllable leading entries.  Sets 6/7 in the
+ * OEM are C2/C1 (a non-CTC Unicom mode) and are intentionally not
+ * advertised by this CTC branch.
+ */
+static const uint8_t oam_ctc_ver_offer[6][6] = {
+	{ 0xaa, 0x30, 0x21, 0x20, 0x13, 0x01 },
+	{ 0x30, 0x21, 0x20, 0x13, 0x01, 0x00 },
+	{ 0xaa, 0x21, 0x20, 0x13, 0x01, 0x00 },
+	{ 0x21, 0x20, 0x13, 0x01, 0x00, 0x00 },
+	{ 0xaa, 0x20, 0x13, 0x01, 0x00, 0x00 },
+	{ 0x20, 0x13, 0x01, 0x00, 0x00, 0x00 },
+};
+static const uint8_t oam_ctc_ver_count[6] = { 6, 5, 5, 4, 4, 3 };
 
 static void oam_fill_random(uint8_t *buf, size_t len)
 {
@@ -395,19 +414,28 @@ static void oam_send_info_pdu(struct zte_pond_ctx *ctx, uint16_t flags,
 
 	if (!oam_profile_is_ieee_only(ctx)) {
 		if (ext_mode == 1) {
-			/* CTC Extended OAM Discovery Offer (3.0 / 2.1 / 2.0) */
+			/*
+			 * CTC Extended OAM Discovery Offer.  The OEM sends
+			 * AA/3.0/2.1/2.0/1.3/1.0 at g_VerCtrl=0 (G7615AV5 UNI
+			 * factory default), not just 3.0/2.1/2.0.
+			 */
+			uint8_t ctrl = ctx->cfg.oam_ver_ctrl;
+			size_t nver, i;
+
+			if (ctrl > 5U)
+				ctrl = 0U;
+			nver = oam_ctc_ver_count[ctrl];
 			body[off + 0] = 0xfeU;
-			body[off + 1] = 19U;
+			body[off + 1] = (uint8_t)(7U + 4U * nver);
 			memcpy(&body[off + 2], ctx->cfg.ctc_oui, 3);
 			body[off + 5] = 0x01U; /* Ext_Support = 1 */
 			body[off + 6] = 0x00U; /* Version = 0 during offer */
-			memcpy(&body[off + 7], ctx->cfg.ctc_oui, 3);
-			body[off + 10] = 0x30U; /* CTC 3.0 */
-			memcpy(&body[off + 11], ctx->cfg.ctc_oui, 3);
-			body[off + 14] = 0x21U; /* CTC 2.1 */
-			memcpy(&body[off + 15], ctx->cfg.ctc_oui, 3);
-			body[off + 18] = 0x20U; /* CTC 2.0 */
-			off += 19U;
+			off += 7U;
+			for (i = 0; i < nver; i++) {
+				memcpy(&body[off], ctx->cfg.ctc_oui, 3);
+				body[off + 3] = oam_ctc_ver_offer[ctrl][i];
+				off += 4U;
+			}
 		} else if (ext_mode == 2 && ext_ver != 0) {
 			/* CTC Extended OAM Discovery Final ACK */
 			body[off + 0] = 0xfeU;
@@ -1276,7 +1304,7 @@ void zte_oam_periodic(struct zte_pond_ctx *ctx, uint64_t now_ms)
 		return;
 
 	/*
-	 * Pure IEEE 802.3ah OLT under default "ctc" profile: if OLT stayed in
+	 * Pure IEEE 802.3ah OLT under default "auto" (or explicit "ctc") profile: if OLT stayed in
 	 * 0x0050 steady state for >= 3s without offering CTC 0xfe TLV, complete
 	 * discovery and bring service ready instead of stalling indefinitely.
 	 */

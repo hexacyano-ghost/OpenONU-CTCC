@@ -2234,6 +2234,18 @@ static void apply_common_pon_opt(struct zte_uci_cfg *cfg, const char *key,
 			snprintf(cfg->epon_auth_mode, sizeof(cfg->epon_auth_mode), "loid");
 		else
 			snprintf(cfg->epon_auth_mode, sizeof(cfg->epon_auth_mode), "auto");
+	} else if ((!strcmp(key, "oam_ver_ctrl") || !strcmp(key, "g_VerCtrl") ||
+		    !strcmp(key, "ver_ctrl")) && *val) {
+		unsigned long v = strtoul(val, NULL, 0);
+
+		/*
+		 * Index into OEM oamkernel set_exoam_version() (g_VerCtrl).
+		 * 0 = AA,3.0,2.1,2.0,1.3,1.0 (G7615AV5 UNI factory default);
+		 * 1..5 are the other OEM CTC offer sets. Accept only 0..5 so the
+		 * OEM C2/C1 Unicom advertisement is not exposed as CTC support.
+		 */
+		if (v <= 5UL)
+			cfg->oam_ver_ctrl = (uint8_t)v;
 	} else if (!strcmp(key, "ctc_oui") && *val) {
 		zte_hex_to_bytes(val, cfg->ctc_oui, 3);
 	} else if (!strcmp(key, "ge_ports") && *val) {
@@ -2563,8 +2575,11 @@ int zte_load_uci_cfg(const char *pon_cfg_path, const char *legacy_zte_cfg_path,
 		snprintf(out->netdev, sizeof(out->netdev), "%s", detected_dev);
 	else
 		snprintf(out->netdev, sizeof(out->netdev), "pon");
-	snprintf(out->oam_profile, sizeof(out->oam_profile), "ctc");
+	/* Auto: use the China Telecom CTC Ext-OAM chain when the OLT offers it;
+	 * the engine falls back to plain IEEE 802.3ah after the discovery timeout. */
+	snprintf(out->oam_profile, sizeof(out->oam_profile), "auto");
 	snprintf(out->epon_auth_mode, sizeof(out->epon_auth_mode), "auto");
+	out->oam_ver_ctrl = 0;
 	snprintf(out->operator_id, sizeof(out->operator_id), "CTC");
 	snprintf(out->sw_ver_a, sizeof(out->sw_ver_a), "V6.0.10P1N1");
 	snprintf(out->sw_ver_b, sizeof(out->sw_ver_b), "V6.0.10P1N1");

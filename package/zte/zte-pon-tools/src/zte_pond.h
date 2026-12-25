@@ -313,6 +313,7 @@ struct zte_uci_cfg {
 	bool enh_psk_invalid;
 	char oam_profile[16];
 	char epon_auth_mode[16];
+	uint8_t oam_ver_ctrl; /* OEM g_VerCtrl: CTC version offer list 0..5 */
 	uint8_t ctc_oui[3];
 	uint8_t ge_ports;
 };
