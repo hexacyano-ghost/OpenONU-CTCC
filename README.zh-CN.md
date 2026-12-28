@@ -6,7 +6,7 @@
 
 **面向 Airoha AN7581/AN7583、Realtek RTL9617C（Taurus）、ZTE ZX279133/ZX279132、ZTE ZX279128 与 Broadcom BCM685xx 五大平台的新一代 OpenWrt 整合固件**
 
-[English](README.md) | **简体中文**
+[本分支说明（中文为主，含 English）](README.md) | **上游完整中文说明（本页）**
 
 [![官方网站](https://img.shields.io/badge/官方网站-openonu.github.io%2FOpenONU-394eff?style=flat-square&logo=githubpages&logoColor=white)](https://openonu.github.io/OpenONU/)
 [![姊妹项目](https://img.shields.io/badge/姊妹项目-◆%20OpenFIR%20高速传输引擎-00b8d4?style=flat-square&logo=github&logoColor=white)](https://github.com/openfir)
@@ -16,9 +16,11 @@
 [![ZTE](https://img.shields.io/badge/ZTE-ZX279133%20%2F%20ZX279128%20(18%20机型)-0f6bd0?style=flat-square)](target/linux/zte)
 [![Broadcom](https://img.shields.io/badge/Broadcom-BCM685xx%20(TEWA--1108V)-c92a2a?style=flat-square)](target/linux/bcmbca)
 [![Release](https://img.shields.io/github/v/release/OpenONU/OpenONU?style=flat-square&color=394eff)](https://github.com/OpenONU/OpenONU/releases)
-[![License](https://img.shields.io/badge/License-GPL--2.0-404042?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--2.0-404042?style=flat-square)](COPYING)
 
 </div>
+
+> **说明**：本仓库是面向中国电信 CTC OAM 的 OpenONU-CTCC 分支。本分支的用途、改动、验证状态和 SK-D840N 刷机流程见 [README.md](README.md)；下面保留上游 OpenONU 的完整中文介绍，供查询机型与功能。
 
 > [!TIP]
 > ### ✨ OpenONU 官方姊妹项目重磅推荐 · ◆ [OpenFIR — 零依赖全平台高 BDP 混合高速文件/目录传输引擎 (`github.com/openfir`)](https://github.com/openfir)
@@ -195,4 +197,4 @@
 - **ZTE ZX279133 / ZX279132 / ZX279128**：[`fxfall/ZWRT`](https://github.com/fxfall/ZWRT)。
 - **Broadcom BCM685xx**：[`crysister/bcm685xx-immortalwrt`](https://github.com/crysister/bcm685xx-immortalwrt)、[`crysister/bcm685xx-packages`](https://github.com/crysister/bcm685xx-packages)、[`crysister/bcm685xx-uboot`](https://github.com/crysister/bcm685xx-uboot)、[`crysister/bcm685xx-factory`](https://github.com/crysister/bcm685xx-factory) 及 [`crysister/bcm685xx-migration-tools`](https://github.com/crysister/bcm685xx-migration-tools)。
 - **eBPF 透明流量栈**：[`daeuniverse/dae`](https://github.com/daeuniverse/dae)、[`daeuniverse/honk`](https://github.com/daeuniverse/honk) 与 [`daeuniverse/openwrt-packages`](https://github.com/daeuniverse/openwrt-packages)。
-- 本仓库遵循 **GPL-2.0** 开源协议发布（LuCI 组件遵循 **Apache-2.0** / **GPL-3.0** 协议），详见 [`LICENSE`](LICENSE)。
+- 本仓库遵循 **GPL-2.0** 开源协议发布（LuCI 组件遵循 **Apache-2.0** / **GPL-3.0** 协议），详见 [`COPYING`](COPYING)。
