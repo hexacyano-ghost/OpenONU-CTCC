@@ -78,3 +78,8 @@ deliberately does not expose them.
 The default EPON OAM profile is now `auto` (`uci_cfg.c` default and `files/pon.config`).  During CTC extended discovery the OLT sends the 0xfe offer carrying the CTC OUI.  `epon_oam.c` replies with the full OEM offer list (AA 30 21 20 13 01 at `oam_ver_ctrl=0`), records the confirmed CTC version (`oam_ctc_supported` / `oam_ctc_version`) and continues the LOID/churning/Get/Set chain.  If no CTC offer arrives, the existing 3 s `ieee_fallback` path completes plain IEEE 802.3ah discovery, so non-CTC IEEE OLTs still work.  `ctc` remains selectable explicitly; `cmcc`/`cucc` are UI values only and currently share this non-IEEE path.
 
 The kernel side of the chain is the ZX279133 PON driver (`/dev/zte-pon`): OAM 0x8809 frames are trapped to the PFD and sent on the dedicated Q8 queue; churning is programmed via `ZTE_PON_IOC_SET_EPON_CHURNING` and MPCP registration state comes from `ZTE_PON_IOC_GET_EPON_INFO`.  The user-space engine is `epon_oam.c`; `main.c` feeds it from the /dev/zte-pon poll loop for EPON/10G-EPON modes; `uci_cfg.c`, `zte_pond.h` and `files/pon.config` expose the operator settings; `omci_flow.c` exports the OAM status JSON used by the LuCI page.
+
+## Related notes
+
+- [OAM_G7615AV5_VENDOR.md](OAM_G7615AV5_VENDOR.md) — vendor firmware extraction, OAM module map and bring-up caveats.
+- [D840N_BRINGUP.md](D840N_BRINGUP.md) — live SK-D840N CTC OAM and EPON VLAN/PPPoE bring-up.

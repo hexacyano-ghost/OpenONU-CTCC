@@ -114,6 +114,27 @@ a general flashing guide.
   automatically, and the router had a working default route, DNS and
   Internet connectivity. Only the Internet service was tested.
 
+## Debugging notes
+
+- `zte-pond --help` does not show help. In the tested build it ignored
+  unknown options and left a daemon running; use `--version` under a
+  timeout and inspect `ps` after exploratory commands.
+- A running `zte-pond` process is not proof that OAM is working. With
+  no PON signal, `channel_available` and `oam_discovery_complete` stay
+  false and the OAM message counters remain at zero.
+- `pon.main.enabled` is off on a freshly installed image. Enable it,
+  commit and reboot before expecting the daemon or the `pon` interface.
+- Useful checks over SSH:
+
+  ```text
+  ip -d link show pon
+  zte-ponctl status --json
+  zte-pondctl status --json
+  logread | grep -i oam | tail -50
+  ifstatus wan
+  logread | grep -i pppd | tail -50
+  ```
+
 ## Not covered
 
 - Only one board, one OLT and one Internet service were tested.
@@ -134,6 +155,7 @@ Use placeholders and search the staged diff before every commit.
 ## References
 
 - `OAM_G7615AV5.md` — CTC OAM discovery/auth implementation notes.
+- `OAM_G7615AV5_VENDOR.md` — vendor-firmware extraction and OAM module map.
 - `src/epon_oam.c`, `src/uci_cfg.c`, `files/pon.config` — OAM configuration.
 - `target/linux/zte/patches-7.4/420-net-zx279133-pon.patch` — EPON data path
   and user-configured per-VLAN fallback.
