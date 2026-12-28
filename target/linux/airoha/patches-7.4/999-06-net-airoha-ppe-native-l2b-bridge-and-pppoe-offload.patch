@@ -73,7 +73,7 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
  			  u16 hash, bool rx_wlan);
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -4005,6 +4005,7 @@
+@@ -4006,6 +4006,7 @@
  		block_cb = flow_block_cb_lookup(f->block, cb, dev);
  		if (block_cb) {
  			flow_block_cb_incref(block_cb);
@@ -81,7 +81,7 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
  			return 0;
  		}
  		block_cb = flow_block_cb_alloc(cb, dev, dev, NULL);
-@@ -4014,6 +4015,7 @@
+@@ -4015,6 +4016,7 @@
  		flow_block_cb_incref(block_cb);
  		flow_block_cb_add(block_cb, f);
  		list_add_tail(&block_cb->driver_list, &block_cb_list);
@@ -89,14 +89,15 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
  		return 0;
  	case FLOW_BLOCK_UNBIND:
  		block_cb = flow_block_cb_lookup(f->block, cb, dev);
-@@ -4295,9 +4297,7 @@
- 	 * synchronize_net() later drains software readers of the old table.
+@@ -4317,10 +4319,8 @@
  	 */
  	mutex_lock(&flow_offload_mutex);
+ 	drain = READ_ONCE(dev->pon_qdma_tag) != 0;
 -	old = rcu_replace_pointer(dev->pon_flow_table, table,
 -				  lockdep_is_held(&flow_offload_mutex));
--	WRITE_ONCE(dev->pon_qdma_tag, qdma_tag);
 +	old = airoha_ppe_replace_pon_mapping(dev, table, qdma_tag);
+ 	drain |= old && !airoha_pon_paths_retained(old, table);
+-	WRITE_ONCE(dev->pon_qdma_tag, qdma_tag);
  	airoha_ppe_remove_egress_flows(dev);
  	mutex_unlock(&flow_offload_mutex);
  
@@ -547,7 +548,7 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
  		/* setting smac_id to 0xf instruct the hw to keep original
  		 * source mac address
  		 */
-@@ -1174,21 +1385,321 @@
+@@ -1174,21 +1385,328 @@
  						    0xf) |
  					 (hwe.ipv6.l2.src_mac_hi & AIROHA_FOE_MAC_PPPOE_ID);
  	} else {
@@ -710,13 +711,13 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
 +		goto out;
 +	}
 +
-+	master = airoha_ppe_foe_get_bridge_master_rcu(in_dev);
-+	if (!master && in_dev &&
++	master = NULL;
++	if (in_dev &&
 +	    airoha_ppe_foe_extract_skb_vlan(skb, in_dev, &vid, &vproto)) {
 +		struct net_device *vdev;
 +
 +		vdev = __vlan_find_dev_deep_rcu(in_dev, vproto, vid);
-+		if (vdev) {
++		if (vdev && (vdev->flags & IFF_UP)) {
 +			if (ether_addr_equal_64bits(eh->h_dest, vdev->dev_addr)) {
 +				local = true;
 +				goto out;
@@ -724,6 +725,8 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
 +			master = airoha_ppe_foe_get_bridge_master_rcu(vdev);
 +		}
 +	}
++	if (!master)
++		master = airoha_ppe_foe_get_bridge_master_rcu(in_dev);
 +
 +	if (master && ether_addr_equal_64bits(eh->h_dest, master->dev_addr))
 +		local = true;
@@ -775,20 +778,25 @@ such as pon0.VID <-> lanX) on both AN7581 and AN7583:
 +	if (!in_dev)
 +		goto out_unlock;
 +
-+	master = airoha_ppe_foe_get_bridge_master_rcu(in_dev);
-+	if (!master &&
-+	    airoha_ppe_foe_extract_skb_vlan(skb, in_dev, &vid, &vproto)) {
++	/* Linux delivers tagged frames to an UP 802.1Q subinterface before
++	 * invoking the lower device's bridge rx_handler (e.g. lan1 in br-lan
++	 * alongside lan1.41 + pon0.41 in br-wan).
++	 */
++	master = NULL;
++	if (airoha_ppe_foe_extract_skb_vlan(skb, in_dev, &vid, &vproto)) {
 +		struct net_device *vdev;
 +
 +		vdev = __vlan_find_dev_deep_rcu(in_dev, vproto, vid);
-+		if (vdev) {
++		if (vdev && (vdev->flags & IFF_UP)) {
 +			master = airoha_ppe_foe_get_bridge_master_rcu(vdev);
-+			if (master) {
-+				in_dev = vdev;
-+				vlan_consumed = true;
-+			}
++			if (!master)
++				goto out_unlock;
++			in_dev = vdev;
++			vlan_consumed = true;
 +		}
 +	}
++	if (!master)
++		master = airoha_ppe_foe_get_bridge_master_rcu(in_dev);
 +	if (!master)
 +		goto out_unlock;
 +

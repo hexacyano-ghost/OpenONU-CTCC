@@ -62,7 +62,7 @@ OpenONU 主线已经提供基于 `/dev/zte-pon` 的净室（clean-room）用户�
    bootm 0x88000000#conf@133
    ```
 
-   注意：测试的 512 MiB 老机运行该版本（r0-6dc3938）的官方 initramfs 时，`/init` 会把约 189 MiB 的 rootfs 再复制到 tmpfs，导致 OOM，`switch_root` 随后进入半成品根文件系统。我们使用重新打包的 initramfs（不复制 rootfs，并提前喂看门狗）才稳定进入 RAM 系统；NAND 安装版不使用这个 `/init`，不受影响。细节见 [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md)。
+   注意：测试的 512 MiB 老机运行该版本（r0-6dc3938）的官方 initramfs 时，`/init` 会把约 189 MiB 的 rootfs 再复制到 tmpfs，导致 OOM，`switch_root` 随后进入半成品根文件系统。我们使用重新打包的 initramfs（不复制 rootfs，并提前喂看门狗）才稳定进入 RAM 系统；NAND 安装版不使用这个 `/init`，不受影响。细节见 [D840N_BRINGUP.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/D840N_BRINGUP.md)。
 3. **完整备份 NAND**：从 RAM 系统读回并校验所有分区（`/proc/mtd` 显示的全部 mtd；这台 256 MiB 机器含 `boot`、两个 kernel 槽、`others`、`parameter tags`、`wlan`、`usercfg` 等）。备份必须早于任何写入闪存的操作，包括 `saveenv`。该 U-Boot 没有 `tftpput`，备份通过 SSH 读取 `/dev/mtdN` 完成。
 4. **保存持久启动命令**：回到 U-Boot，执行：
 
@@ -100,7 +100,7 @@ uci commit pon
 reboot
 ```
 
-本测试的线路模式为 `10gepon_asym`，其它线路请按实际 OLT 模式设置。LOID 为空时，发现可能完成，但认证会报 `loid_not_found`。OAM 认证成功后，还需按运营商互联网 VLAN 创建 `pon.<vid>` 802.1Q 设备，并在其上配置 PPPoE；完整的 UCI 示例、状态检查命令和排错见 [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md)。
+本测试的线路模式为 `10gepon_asym`，其它线路请按实际 OLT 模式设置。LOID 为空时，发现可能完成，但认证会报 `loid_not_found`。OAM 认证成功后，还需按运营商互联网 VLAN 创建 `pon.<vid>` 802.1Q 设备，并在其上配置 PPPoE；完整的 UCI 示例、状态检查命令和排错见 [D840N_BRINGUP.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/D840N_BRINGUP.md)。
 
 常用检查：
 
@@ -112,16 +112,18 @@ ifstatus wan
 
 ## 文档
 
-- [OAM_G7615AV5.md](package/zte/zte-pon-tools/OAM_G7615AV5.md) — CTC Ext-OAM 版本 offer 的实现差异、`g_VerCtrl` 表与 UCI 选项。
-- [OAM_G7615AV5_VENDOR.md](package/zte/zte-pon-tools/OAM_G7615AV5_VENDOR.md) — G7615AV5 原厂固件提取、OAM 模块/符号与调试警示。
-- [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md) — SK-D840N 的刷机、CTC LOID 认证、`pon.<vid>` + PPPoE、调试和未验证范围。
+以下文档位于工作分支 `g7615av5-telecom-oam`。
+
+- [OAM_G7615AV5.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/OAM_G7615AV5.md) — CTC Ext-OAM 版本 offer 的实现差异、`g_VerCtrl` 表与 UCI 选项。
+- [OAM_G7615AV5_VENDOR.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/OAM_G7615AV5_VENDOR.md) — G7615AV5 原厂固件提取、OAM 模块/符号与调试警示。
+- [D840N_BRINGUP.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/D840N_BRINGUP.md) — SK-D840N 的刷机、CTC LOID 认证、`pon.<vid>` + PPPoE、调试和未验证范围。
 
 这些文档均已脱敏：不包含真实密码、LOID、宽带账号、设备 MAC/序列号、私钥或完整备份。
 
 ## 上游与许可
 
 - 基于 [OpenONU](https://github.com/OpenONU/OpenONU)，沿用其对 OpenWrt、[fxfall/ZWRT](https://github.com/fxfall/ZWRT) 等项目的致谢；完整上游功能与机型清单见 [OpenONU README](https://github.com/OpenONU/OpenONU/blob/main/README.md) / [中文版](https://github.com/OpenONU/OpenONU/blob/main/README.zh-CN.md)。本仓库的 `README.zh-CN.md` 保留上游完整中文说明。
-- 本分支基于 OpenONU 上游 main `7e9b2b3`（2026-12-25），构建沿用 OpenONU 的源码构建流程与 GitHub Actions。
+- 本分支已同步到 OpenONU 上游 main `233d68ff`（2026-12-28），构建沿用 OpenONU 的源码构建流程与 GitHub Actions。
 - 许可：GPL-2.0；LuCI 等组件按其各自许可，详见 [COPYING](COPYING)、`LICENSES/` 与源文件。
 
 ---
@@ -140,6 +142,6 @@ Changes on branch `g7615av5-telecom-oam`:
 
 Verified on a Skyworth SK-D840N (2024 board, ZX279133, EPON) against a live China Telecom OLT: CTC Ext-OAM discovery, LOID authentication, `registered=true`/`service_ready=1`, and Internet access through a `pon.<vid>` 802.1Q subinterface with PPPoE, surviving a reboot. The tested binary carried the full six-entry offer and `oam_operator=auto` was set explicitly; the UCI subset control and the new HEAD defaults were not separately re-tested. The G7615AV5 was analysed at the firmware level only, not tested on hardware. Not verified: GPON/OMCI, TR-069, IPTV/voice, IPv6, Triple Churning, enhanced security, other boards/OLTs.
 
-For the verified SK-D840N flash route, see the Chinese section above and [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md). In short: back up all NAND, save a persistent U-Boot `bootcmd` for the kernel1 slot, TFTP-boot an initramfs, then run `sysupgrade` and wait for `sysupgrade successful` on the serial console. On the tested 512 MiB board the stock initramfs of that build was OOM-killed because it copied the whole rootfs; the working RAM boot used a repacked initramfs, while the NAND-installed system boots normally.
+For the verified SK-D840N flash route, see the Chinese section above and [D840N_BRINGUP.md](https://github.com/hexacyano-ghost/OpenONU-CTCC/blob/g7615av5-telecom-oam/package/zte/zte-pon-tools/D840N_BRINGUP.md). In short: back up all NAND, save a persistent U-Boot `bootcmd` for the kernel1 slot, TFTP-boot an initramfs, then run `sysupgrade` and wait for `sysupgrade successful` on the serial console. On the tested 512 MiB board the stock initramfs of that build was OOM-killed because it copied the whole rootfs; the working RAM boot used a repacked initramfs, while the NAND-installed system boots normally.
 
 Full upstream features and device support are documented in the [OpenONU README](https://github.com/OpenONU/OpenONU/blob/main/README.md) and its [Chinese version](https://github.com/OpenONU/OpenONU/blob/main/README.zh-CN.md). Licensed under GPL-2.0; see [COPYING](COPYING).
