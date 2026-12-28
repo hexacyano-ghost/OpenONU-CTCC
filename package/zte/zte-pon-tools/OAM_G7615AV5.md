@@ -1,6 +1,6 @@
 # G7615AV5 telecom OAM port notes
 
-Branch: `g7615av5-telecom-oam` (originally based on main e885d84; reapplied to main 7e9b2b3 on 2026-12-25).
+Branch: `g7615av5-telecom-oam` (originally based on main e885d84; reapplied to main 7e9b2b3 on 2026-12-25; merged upstream main 233d68ff on 2026-12-29).
 
 This branch is intentionally OAM-only.  It does not touch GPON/OMCI, DSA,
 Wi-Fi, NPU offload, or the generic zte-pond datapath.
