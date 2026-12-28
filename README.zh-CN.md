@@ -6,7 +6,7 @@
 
 **面向 Airoha AN7581/AN7583、Realtek RTL9617C（Taurus）、ZTE ZX279133/ZX279132 与 ZTE ZX279128 四大平台的新一代 OpenWrt 整合固件**
 
-[English](README.md) | **简体中文**
+[本分支说明（中文为主，含 English）](README.md) | **上游完整中文说明（本页）**
 
 [![Kernel](https://img.shields.io/badge/Kernel-Linux%207.4%20正式版-394eff?style=flat-square&logo=linux&logoColor=white)](target/linux/generic/kernel-7.4)
 [![Airoha](https://img.shields.io/badge/Airoha-AN7581%20%26%20AN7583%20(17%20机型)-1f2da0?style=flat-square)](target/linux/airoha)
@@ -18,6 +18,8 @@
 </div>
 
 ---
+
+> **说明**：本仓库是面向中国电信 CTC OAM 的 OpenONU-CTCC 分支。本分支的用途、改动、验证状态和 SK-D840N 刷机流程见 [README.md](README.md)；下面保留上游 OpenONU 的完整中文介绍，供查询机型与功能。
 
 **OpenONU** 是基于主线 OpenWrt 与最新 **Linux `7.4` 正式版**内核打造的高性能开源光猫与网关固件发行版，一站式支持**四大主流硬件平台**、共计 **45 款独立机型配置**：
 

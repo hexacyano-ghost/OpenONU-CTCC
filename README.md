@@ -1,214 +1,145 @@
 <div align="center">
 
-<img src="package/luci-theme-openonu/htdocs/luci-static/openonu/logo_1024.png" width="88" height="88" alt="OpenONU Logo" />
+<img src="package/luci-theme-openonu/htdocs/luci-static/openonu/logo_1024.png" width="88" height="88" alt="OpenONU-CTCC" />
 
-# OpenONU
+# OpenONU-CTCC
 
-**Modern OpenWrt-Based Optical Network Unit (ONU) Firmware for Airoha AN7581/AN7583, Realtek RTL9617C (Taurus), ZTE ZX279133/ZX279132 & ZTE ZX279128 Platforms**
+**面向 ZTE ZX279133 平台的中国电信 CTC EPON OAM 移植**
 
-**English** | [简体中文](README.zh-CN.md)
+面向 ZTE ZXHN G7615AV5、创维 SK-D840N 及同平台相近设备
 
-[![Kernel](https://img.shields.io/badge/Kernel-Linux%207.4%20Final-394eff?style=flat-square&logo=linux&logoColor=white)](target/linux/generic/kernel-7.4)
-[![Airoha](https://img.shields.io/badge/Airoha-AN7581%20%26%20AN7583%20(17%20Profiles)-1f2da0?style=flat-square)](target/linux/airoha)
-[![Realtek](https://img.shields.io/badge/Realtek-RTL9617C%20Taurus%20(10%20Profiles)-007f39?style=flat-square)](target/linux/rtl9617c)
-[![ZTE](https://img.shields.io/badge/ZTE-ZX279133%20%2F%20ZX279128%20(18%20Profiles)-0f6bd0?style=flat-square)](target/linux/zte)
-[![Release](https://img.shields.io/github/v/release/OpenONU/OpenONU?style=flat-square&color=394eff)](https://github.com/OpenONU/OpenONU/releases)
-[![License](https://img.shields.io/badge/License-GPL--2.0-404042?style=flat-square)](LICENSE)
+[![Base](https://img.shields.io/badge/Base-OpenONU%20main-394eff?style=flat-square)](https://github.com/OpenONU/OpenONU)
+[![Branch](https://img.shields.io/badge/Branch-g7615av5--telecom--oam-0f6bd0?style=flat-square)](https://github.com/hexacyano-ghost/OpenONU-CTCC/tree/g7615av5-telecom-oam)
+[![License](https://img.shields.io/badge/License-GPL--2.0-404042?style=flat-square)](COPYING)
 
 </div>
 
 ---
 
-**OpenONU** is a unified, production-grade OpenWrt firmware distribution powered by **Linux `7.4` Final** supporting **four major PON optical gateway & router SoC targets** — **45 device profiles** in total:
+**OpenONU-CTCC** 是 [OpenONU](https://github.com/OpenONU/OpenONU) 的分支，面向中兴 **ZX279133** 平台上的中国电信光猫（ZTE ZXHN **G7615AV5**、创维 **SK-D840N** 及同平台相近设备），专门移植并完善中国电信 **CTC EPON OAM** 链路。
 
-1. **Airoha AN7581 (quad-core) & AN7583 (dual-core)** — **17 profiles** (16 UBI FIT `.itb` + **VSOL V2902A-S** stock-compatible `tcboot.bin`/`tclinux.bin`/`sysupgrade.bin`/`uImage.itb`) integrating the `pbs05/ponwrt` XPON/GPON/EPON stack, **Native L2B Bridge & Bridged PPPoE PPE Hardware Offload**, **`luci-app-airoha-npu` v1.4.0** (NPU / FE / PPE / PLL), SkyHigh SPI-NAND premature-ready bitflip workaround, hitless XG-PON multicast GEM hardware gate (`multicast_gem_rx`), Huawei OLT O5 PLOAMd hardening, fixed USB 3.0 SerDes initialization, safe **1.4 GHz CPU `turbo-mode` scaling** (default `1.2 GHz`), and wired-only NPU/crypto tailoring.
-2. **Realtek RTL9617C (Taurus, quad-core)** — **10 FIT `.itb` profiles** combining all clean-room drivers, board trees, and 2026-12-25 fixes from `lyq1996/rtl9617c-openwrt` and `crysister/rtl9617c-immortalwrt` on **Linux `7.4` Final**, strictly compliant with RTL9617C U-Boot memory windows (`< 48 MiB` `.itb`, `< 16 MiB` kernel `Image`), now with **DAE `v2.1.3` + `luci-app-dae` + detached CO-RE BTF (`vmlinux-btf`)** baked into every `.itb` plus **`honk` `v0.1.0-beta.8` + `luci-app-honk`** `.apk` packages attached directly to the Release, alongside dual-core 800 MHz Taroko MIPS Packet Engines (**PE0/PE1 hardware offload + Wi-Fi WFO**), non-ACE RX default & per-channel indirect register locks, RTL8852CE/RTL8192XBE AP firmware `0.27.112`, Native ARM64 FXS, Tianyi TYFZA1 FTTR FPGA/ASIC support, first-packet L7 DPI QoS v2, IPTV v2, and Multi-WAN v2.
-3. **ZTE ZX279133 / ZX279132 (quad-core ARM64)** — **17 PON ONU profiles** (including **Skyworth SK-D847N** and **ZTE ZXHN F7615TV3**) ported from `fxfall/ZWRT` to **Linux `7.4` Final**, featuring native XG-PON/XGS-PON/GPON/10G-EPON (`zte-pond` + multi-BOSA auto-calibration), **NPPT NPU** full-stack L2/L3/PPPoE/NAT44/NAT66/WireGuard/IPsec/GRE/VXLAN hardware offload, Unified Smart SQM v5 + 32 MiB SE-DDR, Zero-polling NPU L7 Audit, Dedicated IPTV, **BTTL SEC/TRNG** 24-algorithm hardware crypto + kTLS, `kmod-npu-tun` 64-frame batched XDP TUN offload, **MT7916 Wi-Fi 6 WOE 0-CPU offload**, **QCN9224 Wi-Fi 7 (`ath12k`)**, and **ZX279201 10GBASE-R / FTTR OLT** support.
-4. **ZTE ZX279128 (dual-core ARMv7 Cortex-A9)** — **ZTE ZXHN Z500** (`zte_zxhn-z500`) ported from `fxfall/ZWRT` to **Linux `7.4` Final**, featuring on-SoC PPE + 3×GE switch, MT7613BE (5 GHz) + MT7603E (2.4 GHz) with L2C-310 IO read lock, FullCone NAT, native nftables TPROXY/Socket/TUN kmods, and lean OpenONU LuCI fitting the 8 MiB `openwrt` SquashFS slot.
+OpenONU 主线已经提供基于 `/dev/zte-pon` 的净室（clean-room）用户态 OAM 实现，覆盖 IEEE 802.3ah 发现/保活、CTC 扩展 OAM 发现、LOID 认证、Triple Churning 和 2.x/3.0 Get/Set TLV；但其 CTC 扩展 OAM 版本宣告和默认 profile 与 G7615AV5 中国电信原厂固件不一致，难以在一些中国电信 OLT 上正确完成 CTC OAM 协商，进而影响注册、认证和宽带业务建立。本仓库补齐这条链路，并保留脱敏后的逆向分析与实机调试记录，方便后来者复现。
 
-All 64-bit platforms feature **DAE `v2.1.3`** and **`daeuniverse/honk` `v0.1.0-beta.8`** (with embedded `doona` Web UI + Clash/Native API) managed via official **`luci-app-dae` / `luci-app-honk` / `luci-lib-daeuniverse`**, full native **nftables TPROXY / Socket / NFQUEUE / TUN** kernel modules, **default `65536` max conntrack**, **FullCone NAT** (with `NF_CONNTRACK_CHAIN_EVENTS`), **USB 3.0 UASP + universal auto-mount (`fstab`) + Samba 4 NAS**, **WireGuard & Tailscale**, and the **OpenONU** frosted-glass LuCI theme with a **live 4-chart homepage telemetry dashboard**.
-
-<img width="1306" height="876" alt="OpenONU Dashboard Light" src="https://github.com/user-attachments/assets/ae5d8e87-a86a-4f78-b133-6a3d9a47e145" />
-<img width="1309" height="870" alt="OpenONU Dashboard Dark" src="https://github.com/user-attachments/assets/a376aa11-6528-40ce-85b2-7e412ea6fee1" />
+当前工作分支为 **`g7615av5-telecom-oam`**。本分支有意限定在 OAM 范围：不修改 GPON/OMCI、DSA、Wi-Fi、NPU 卸载和通用 `zte-pond` 数据面。
 
 > [!CAUTION]
-> **Always back up your original optical calibration & board identity partitions** (`bosa`, `ri`, `factory`, `reservearea`, `parameter tags`, `wlan`, `usercfg`, or vendor calibration partitions) before flashing!
-> Losing optical calibration data will prevent the optical transceiver from registering or functioning properly.
-> **Never cross-flash firmware or U-Boot across SoCs or board variants**: `Airoha AN7581`, `Airoha AN7583`, `Realtek RTL9617C`, `ZTE ZX279133/ZX279132`, and `ZTE ZX279128` images are strictly incompatible, and individual board profiles enforce `SUPPORTED_DEVICES` verification.
+> 刷机前务必完整备份 NAND，尤其是光模块校准、设备身份和工厂参数分区。不要跨平台、跨板型或跨分区布局混刷固件与 U-Boot。本仓库不保存设备备份、用户凭据或订户参数。
+
+## 本分支的改动
+
+- **补齐 CTC Ext-OAM 版本宣告**：G7615AV5 电信版原厂 `oamkernel.ko` 在默认 `g_VerCtrl=0` 时宣告六项 `0xAA, 0x30, 0x21, 0x20, 0x13, 0x01`；OpenONU 基线只宣告 `0x30, 0x21, 0x20`。本分支在 `0xFE` 扩展发现 TLV 中按原厂表宣告完整列表。
+- **支持选择原厂 CTC 宣告子集**：新增 UCI 选项 `pon.main.oam_ver_ctrl`（也接受 `g_VerCtrl` / `ver_ctrl`），取值 `0..5`，默认 `0`。原厂的 `6/7` 属于非 CTC 宣告，不在此分支暴露。
+- **默认 profile 改为 `auto`**：OLT 提供 CTC 扩展 OAM 时走 CTC 发现、LOID 认证和后续流程；未收到 CTC offer 时，3 秒后回退到纯 IEEE 802.3ah 发现。仍可显式选择 `ctc`。
+- **实机验证与文档**：在 SK-D840N 上跑通 CTC OAM 至 PPPoE 上网的完整路径，并记录刷机、OAM 调试与逆向分析资料。
+
+## 已验证的范围
+
+测试日期：**2026-12-28**。设备：创维 **SK-D840N**（2024-05-25 批次，ZX279133，EPON），中国电信实网 OLT。
+
+| 项目 | 结果 |
+|---|---|
+| CTC 扩展 OAM 发现（版本 `0x30`） | 通过 |
+| LOID 认证（使用自己的授权 LOID / 密码） | `CTC LOID auth SUCCESS` |
+| OAM / PON 状态 | `zte-pondctl`: `authenticated`；`zte-ponctl`: `registered=true`、`service_ready=1` |
+| `pon.<vid>` 802.1Q 子接口 + PPPoE | IPv4 上网成功，重启后自动恢复 |
+| G7615AV5 | 仅做了原厂固件逆向与代码移植，本分支未在其实机上验证 |
+
+实机测试运行的是包含六项 offer 的构建，并显式设置了 `oam_operator=auto`；当前 HEAD 中的 `oam_ver_ctrl` 子集控制，以及“新装即默认 auto”的设置，尚未在实机上分别复测。
+
+未验证：GPON/OMCI、TR-069、IPTV/语音、IPv6、Triple Churning、增强安全、完整 OAM MIB/TLV，以及其它板型和 OLT。GPON/OMCI 是另一条协议栈，不在本分支范围内。
+
+## SK-D840N 已验证刷机流程
+
+以下流程在这台 2024-05-25 老批次 SK-D840N（ZX279133，512 MiB RAM，256 MiB SPI-NAND，原厂 U-Boot 2021.01-svn295200）上实际走通到 NAND 稳定启动。老机的启动槽处理与部分资料中的新批次不同；换批次或换镜像前先核对分区布局、启动槽和 FIT 配置，不要照搬。
+
+1. **准备并进入 U-Boot**：接串口 115200 8N1，上电时打断 autoboot。PC 与设备直连并运行 TFTP；在 U-Boot 设置 `serverip`、`ipaddr`、`tftpblocksize 1468`、`tftpwindowsize 16`（`windowsize` 拼写如此）。
+2. **TFTP 启动 RAM initramfs**（只驻留内存，不写 NAND）：
+
+   ```text
+   tftpboot 0x88000000 <d840n-initramfs.itb>
+   fdt addr 0x88000000
+   fdt print /configurations/conf@133
+   bootm 0x88000000#conf@133
+   ```
+
+   注意：测试的 512 MiB 老机运行该版本（r0-6dc3938）的官方 initramfs 时，`/init` 会把约 189 MiB 的 rootfs 再复制到 tmpfs，导致 OOM，`switch_root` 随后进入半成品根文件系统。我们使用重新打包的 initramfs（不复制 rootfs，并提前喂看门狗）才稳定进入 RAM 系统；NAND 安装版不使用这个 `/init`，不受影响。细节见 [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md)。
+3. **完整备份 NAND**：从 RAM 系统读回并校验所有分区（`/proc/mtd` 显示的全部 mtd；这台 256 MiB 机器含 `boot`、两个 kernel 槽、`others`、`parameter tags`、`wlan`、`usercfg` 等）。备份必须早于任何写入闪存的操作，包括 `saveenv`。该 U-Boot 没有 `tftpput`，备份通过 SSH 读取 `/dev/mtdN` 完成。
+4. **保存持久启动命令**：回到 U-Boot，执行：
+
+   ```text
+   setenv bootcmd 'nand read 0x88000000 0x2200000 0x1f80000; bootm 0x880001e0#conf@133'
+   saveenv
+   printenv bootcmd
+   ```
+
+   这台老机的 `bootcmd=zxboot` 默认读 kernel0，而 OpenONU 安装在 kernel1。kernel1 槽的 480 字节 ZTE 槽头之后才是 FIT（`0x880001e0`，配置 `conf@133`）。Linux 中没有 `fw_setenv`，必须在 U-Boot 阶段保存。保存后再次按第 2 步 TFTP 启动 initramfs。
+5. **写入 NAND**：在 RAM 系统中把 `skyworth_sk-d840n-squashfs-sysupgrade.bin` 上传到 `/tmp`，核对大小和 SHA256，然后执行：
+
+   ```text
+   sysupgrade -T /tmp/<image>.bin
+   sysupgrade /tmp/<image>.bin
+   ```
+
+   本次升级未加 `-n`，保留了配置和 SSH 公钥；如需干净安装可加 `-n`，之后要重新设置 root 密码并重新注入公钥。正式升级时 SSH 可能断开并打印 `ubus call system sysupgrade ... (Connection failed)`；以串口出现 `sysupgrade successful`、设备重启并从 NAND 启动为准。
+6. **确认**：U-Boot 重启后应读取 kernel1，OpenONU 从 UBI 启动。之后按下一节启用 PON。
+
+> 这台 U-Boot 的提示符空闲时可能复位；把网络设置、TFTP、FDT 检查和 `bootm` 串成一个 `run` 命令可减少中途超时。热重启后若 U-Boot 的 TFTP 链路异常，真正断电再上电可恢复。
+
+## 安装后的 PON / OAM 配置
+
+PON 默认关闭。将下面占位符换成自己的**授权** LOID 和密码后再执行；不要把真实凭据写入仓库。
+
+```text
+uci set pon.main.enabled='1'
+uci set pon.main.mode='10gepon_asym'
+uci set pon.main.oam_operator='auto'
+uci set pon.main.epon_auth_mode='auto'
+uci set pon.main.loid='<your-loid>'
+uci set pon.main.loid_password='<your-loid-password>'
+uci commit pon
+reboot
+```
+
+本测试的线路模式为 `10gepon_asym`，其它线路请按实际 OLT 模式设置。LOID 为空时，发现可能完成，但认证会报 `loid_not_found`。OAM 认证成功后，还需按运营商互联网 VLAN 创建 `pon.<vid>` 802.1Q 设备，并在其上配置 PPPoE；完整的 UCI 示例、状态检查命令和排错见 [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md)。
+
+常用检查：
+
+```text
+zte-ponctl status --json
+zte-pondctl status --json
+ifstatus wan
+```
+
+## 文档
+
+- [OAM_G7615AV5.md](package/zte/zte-pon-tools/OAM_G7615AV5.md) — CTC Ext-OAM 版本 offer 的实现差异、`g_VerCtrl` 表与 UCI 选项。
+- [OAM_G7615AV5_VENDOR.md](package/zte/zte-pon-tools/OAM_G7615AV5_VENDOR.md) — G7615AV5 原厂固件提取、OAM 模块/符号与调试警示。
+- [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md) — SK-D840N 的刷机、CTC LOID 认证、`pon.<vid>` + PPPoE、调试和未验证范围。
+
+这些文档均已脱敏：不包含真实密码、LOID、宽带账号、设备 MAC/序列号、私钥或完整备份。
+
+## 上游与许可
+
+- 基于 [OpenONU](https://github.com/OpenONU/OpenONU)，沿用其对 OpenWrt、[fxfall/ZWRT](https://github.com/fxfall/ZWRT) 等项目的致谢；完整上游功能与机型清单见 [OpenONU README](https://github.com/OpenONU/OpenONU/blob/main/README.md) / [中文版](https://github.com/OpenONU/OpenONU/blob/main/README.zh-CN.md)。本仓库的 `README.zh-CN.md` 保留上游完整中文说明。
+- 本分支基于 OpenONU 上游 main `7e9b2b3`（2026-12-25），构建沿用 OpenONU 的源码构建流程与 GitHub Actions。
+- 许可：GPL-2.0；LuCI 等组件按其各自许可，详见 [COPYING](COPYING)、`LICENSES/` 与源文件。
 
 ---
 
-## 1. Quad-Target Device & Firmware Matrix (45 Profiles)
+## English
 
-All automated cloud workflows build **Linux `7.4` Final** firmware with isolated per-device root filesystems (`CONFIG_TARGET_PER_DEVICE_ROOTFS=y`) so wired, Wi-Fi 6/7, FXS, and FTTR devices only receive packages matching their hardware.
+**OpenONU-CTCC** is a fork of [OpenONU](https://github.com/OpenONU/OpenONU) that ports and completes the China Telecom **CTC EPON OAM** path for ZTE **ZX279133**-based ONUs, including the ZTE ZXHN G7615AV5, Skyworth SK-D840N and similar devices.
 
-### 1.1 Platform A: Airoha AN7581 & AN7583 (`target/linux/airoha` · 17 Profiles)
+OpenONU mainline already includes a clean-room userspace OAM implementation over `/dev/zte-pon`, covering IEEE 802.3ah discovery/keepalive, CTC Ext-OAM, LOID authentication, Triple Churning and the 2.x/3.0 Get/Set TLVs. However, its CTC version offer and default profile differ from the G7615AV5 China Telecom vendor firmware, which can prevent correct CTC OAM negotiation on some China Telecom OLTs and affect registration, authentication and service establishment. This fork aligns the offer with the vendor tables and adds supporting notes.
 
-> [!IMPORTANT]
-> **Wired-Only Tailoring (AN7581 / AN7583 Flagship Models)**: Both flagship wired models (`XG-040G-MD` & `XG-040G-MF`) have no Wi-Fi, so MT7916/MT7996-specific WED / 98K NPU patches are intentionally excluded to avoid breaking stock NPU firmware loading; `eip93` is likewise not force-enabled (preventing DMA priority inversion from throttling throughput), with **ARM64 NEON AES** enabled on AN7581 and **ARMv8 Crypto Extensions** enabled on AN7583.
+Changes on branch `g7615av5-telecom-oam`:
 
-#### Airoha AN7581 (`airoha/an7581` · 4× Cortex-A53 · ARM64 NEON AES · up to 1.4 GHz Turbo)
+- Advertise the six vendor default CTC Ext-OAM entries (`0xAA, 0x30, 0x21, 0x20, 0x13, 0x01`) instead of only `0x30, 0x21, 0x20`. Optional subsets are selectable with UCI `pon.main.oam_ver_ctrl` (`0..5`, default `0`); vendor values 6/7 are non-CTC and are not exposed.
+- Default the OAM profile to `auto`: use CTC when the OLT offers it; otherwise fall back to plain IEEE 802.3ah after 3 seconds.
+- Keep the work OAM-only: no GPON/OMCI, DSA, Wi-Fi, NPU-offload or generic datapath changes.
 
-| Vendor | Model | Profile | Wi-Fi | Hardware / Notes |
-| :--- | :--- | :--- | :---: | :--- |
-| **Nokia** | XG-040G-MD (UBI) | `nokia_xg-040g-md-ubi` | — | **Recommended for standard MD**: 1×2.5G (`lan1`, EN8811H) + 3×1G + **fixed USB 3.0** + EN7572 PON + SkyHigh SPI-NAND fix |
-| **Nokia** | XG-040G-MD (USB-SFP) | `nokia_xg-040g-md-ubi-usb-sfp` | — | Reallocates USB 3.0 SerDes lane to 2.5G `lan5` (USB downgraded to USB 2.0, hardware mod only) |
-| **Nokia** | XG-040G-TF (UBI) | `nokia_xg-040g-tf-ubi` | — | 1×2.5G + 3×1G + fixed USB 3.0 + EN7572 PON |
-| **Gemtek** | XG2010G | `gemtek_xg2010g` | — | 2×10G (RTL8261N) + 1×2.5G (EN8811H) + 1×1G + EN7572 PON |
-| **FiberHome** | HG5382A | `fiberhome_hg5382a` | — | Parallel NAND + MaxLinear 2.5G PHY + `paged-bosa` + Native L2B bridged PPPoE offload |
-| **FiberHome** | HG5585F (CT / CU) | `fiberhome_hg5585f-ct` / `-cu` | MT7916 | Parallel NAND + 2.5G + **fixed USB 3.0** + `paged-bosa` + multicast GEM gate |
-| **FiberHome** | HG5585F (USB-SFP) | `fiberhome_hg5585f-ct-usb-sfp` / `-cu-usb-sfp` | MT7916 | Reallocates USB 3.0 SerDes lane to 2.5G `lan5` |
-| **FiberHome** | AN4475-G2 | `fiberhome_an4475-g2` | — | 2 MiB factory UBI layout + PCA953x LEDs + Realtek/Motorcomm PHY + USB 3.0 |
-| **ZNXT** | ZN504XG-D | `znxt_zn504xg-d` | — | 1×2.5G (EN8811H) + 3×1G + EN7572 PON |
-| **ZNXT** | ZN515XG-D | `znxt_zn515xg-d` | MT7916 | 1×2.5G (EN8811H) + USB 3.0 + MT7916 calibration EEPROM + EN7572 PON |
-| **UnionMan** | UNG00A | `unionman_ung00a` | — | 1×2.5G (EN8811H) + 3×1G + EN7572 PON |
-| **H3C** | HM2004-DU | `h3c_hm2004-du` | MT7916 | FTTR main gateway + 1×2.5G (EN8811H) + USB 3.0 + 1 MiB factory layout |
+Verified on a Skyworth SK-D840N (2024 board, ZX279133, EPON) against a live China Telecom OLT: CTC Ext-OAM discovery, LOID authentication, `registered=true`/`service_ready=1`, and Internet access through a `pon.<vid>` 802.1Q subinterface with PPPoE, surviving a reboot. The tested binary carried the full six-entry offer and `oam_operator=auto` was set explicitly; the UCI subset control and the new HEAD defaults were not separately re-tested. The G7615AV5 was analysed at the firmware level only, not tested on hardware. Not verified: GPON/OMCI, TR-069, IPTV/voice, IPv6, Triple Churning, enhanced security, other boards/OLTs.
 
-#### Airoha AN7583 (`airoha/an7583` · 2× Cortex-A53 · ARMv8 Crypto Extensions · up to 1.4 GHz Turbo)
+For the verified SK-D840N flash route, see the Chinese section above and [D840N_BRINGUP.md](package/zte/zte-pon-tools/D840N_BRINGUP.md). In short: back up all NAND, save a persistent U-Boot `bootcmd` for the kernel1 slot, TFTP-boot an initramfs, then run `sysupgrade` and wait for `sysupgrade successful` on the serial console. On the tested 512 MiB board the stock initramfs of that build was OOM-killed because it copied the whole rootfs; the working RAM boot used a repacked initramfs, while the NAND-installed system boots normally.
 
-| Vendor | Model | Profile | Wi-Fi | Hardware / Notes |
-| :--- | :--- | :--- | :---: | :--- |
-| **Nokia** | XG-040G-MF (UBI) | `nokia_xg-040g-mf-ubi` | — | 1×2.5G (`lan1`, EN8811H) + 3×1G (`lan2..4`) + **fixed USB 3.0** + Native L2B bridged PPPoE offload + EN7572 PON |
-| **FiberHome** | HG5580A / HG5380A (UBI) | `fiberhome_hg5580a-ubi` | — | Universal UBI image for HG5580A & HG5380A (1×2.5G YT8821 + 3×1G + `paged-bosa` / EN7572) |
-| **VSOL** | V2902A-S | `vsol_v2902a-s` | — | 1GbE + 10G SFP+ + EN7572 XG/XGS-PON + lean 32 MiB profile (`tcboot.bin`, `tclinux.bin`, `sysupgrade.bin`, `initramfs-uImage.itb`) |
-
-#### Airoha Platform Notes
-- **`-usb-sfp` SerDes Multiplexing**: On AN7581 hardware, the USB 3.0 SuperSpeed differential lane is multiplexed with an HSGMII 2.5G SerDes lane. Only flash `-usb-sfp` variants if your hardware has been modified to route USB 3.0 pins to an external 2.5G SFP cage. For USB 3.0 storage / Samba 4 NAS usage, **always flash the standard `-ubi` build**.
-- **Linux `7.4` Final Mainline**: Unified on Linux `7.4` Final across all Airoha subtargets (`an7581`, `an7583`, `en7523`) with zero-fuzz patch stack.
-- **AN7583 XG-PON Queue Recovery**: Both `xgpon_rx_overrun_recovery` and `xgpon_stock_bwmap=-1` (auto-enabled on AN7583) are built in.
-
----
-
-### 1.2 Platform B: Realtek RTL9617C / Taurus (`target/linux/rtl9617c` · 10 FIT `.itb` Profiles)
-
-Native **Linux `7.4` Final** support for the Realtek RTL9617C (Taurus) quad-core ARM64 Cortex-A53 10G PON SoC with dual 800 MHz Taroko MIPS Packet Engines (`PE0`/`PE1`), merging all upstream hardware drivers, security fixes, and 2026-12-25 fixes from `lyq1996/rtl9617c-openwrt` and `crysister/rtl9617c-immortalwrt`.
-
-> [!IMPORTANT]
-> **RTL9617C U-Boot Memory-Window Compliance (Plan A) + DAE / Honk**: Every `.itb` image is CI-gated to stay strictly **`< 48 MiB`** (below `rtl9617c-uboot`'s `0x05000000 -> 0x08000000` decompression window) and every uncompressed kernel `Image` is strictly **`< 16 MiB`** (below `0x09000000` NI packet memory). To provide full eBPF CO-RE without inflating kernel `Image`, RTL9617C ships detached BTF via **`vmlinux-btf`** (`/usr/lib/debug/boot/vmlinux*`, ~220 KiB) with **`dae` v2.1.3 + `luci-app-dae`** baked directly into every `.itb`, while **`honk` v0.1.0-beta.8 + `luci-app-honk`** are published as `.apk` files in the same Release for 1-command install onto the writable UBIFS overlay (`apk add --allow-untrusted honk-*.apk luci-app-honk-*.apk`).
-
-| Vendor | Model | Profile | Interfaces | Wireless / WFO | FXS / FTTR |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Youhua** | PT1500-H10 2.5G | `youhua_pt1500_h10_2p5g` | 1×2.5G + 3×GE, 10G PON | — | Native ARM64 FXS (Le964x) |
-| **Youhua** | PT1500-H01 2.5G | `youhua_pt1500_h01_2p5g` | 1×2.5G + 3×GE, 10G PON | — | — |
-| **Youhua** | PT1570-H10-CU 2.5G | `youhua_pt1570_h10_cu_2p5g` | 1×2.5G + 3×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | Native ARM64 FXS (Le964x) |
-| **Youhua** | PT1570-H10-CT 2.5G | `youhua_pt1570_h10_ct_2p5g` | 1×2.5G + 3×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO, shared LED) | Native ARM64 FXS (Le964x) |
-| **Youhua** | PT1570-R10 4GE | `youhua_pt1570_r10_4ge` | 4×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | — |
-| **Tianyi** | TYFCA1 2.5G (RTL9607DM) | `tianyi_tyfca1_2p5g` | 1×2.5G + 3×GE, GPON/EPON | RTL8852CE + RTL8192XBE (WFO) | — |
-| **Tianyi** | TYFZA1 2.5G (FPGA) | `tianyi_tyfza1_2p5g` | 1×2.5G + 3×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | PEF31001 FXS + Pango 2.5G FTTR FPGA |
-| **Tianyi** | TYFZA1 4GE (FPGA) | `tianyi_tyfza1_4ge` | 4×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | PEF31001 FXS + Pango 2.5G FTTR FPGA |
-| **Tianyi** | TYFZA1 2.5G (ASIC) | `tianyi_tyfza1_2p5g_asic` | 1×2.5G + 3×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | PEF31001 FXS + UMM1001M FTTR ASIC |
-| **Tianyi** | TYFZA1 4GE (ASIC) | `tianyi_tyfza1_4ge_asic` | 4×GE, 10G PON | RTL8852CE + RTL8192XBE (WFO) | PEF31001 FXS + UMM1001M FTTR ASIC |
-
----
-
-### 1.3 Platform C: ZTE ZX279133 / ZX279132 (`target/linux/zte` · 17 PON ONU Profiles)
-
-Native **Linux `7.4` Final** support ported from `fxfall/ZWRT` for ZTE's 10G PON optical gateway family (`zx279133` & `zx279132`), shipping 16 flashable `*-squashfs-sysupgrade.bin` images + 17 RAM-boot `*-initramfs.itb` images (`zte_f7615mv3` is Stage-1 initramfs-only).
-
-| Vendor | Model | Profile | SoC / Flash Layout | Interfaces | Wireless / Extra |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **STAR** | SG350H | `star_sg350h` | ZX279133, `zxboot-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **CMDC** | HX5-9saLite | `cmdc_hx5-9salite` | ZX279133, `zxboot-ubi` (multi-conf) | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **Skyworth** | SK-D840N | `skyworth_sk-d840n` | ZX279133, `zxboot-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **Skyworth** | SK-D847N | `skyworth_sk-d847n` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE) |
-| **Skyworth** | SK-D849N CU | `skyworth_sk-d849n-cu` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **ZTE** | ZXHN F7005MV3 | `zte_f7005mv3` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **ZTE** | ZXHN F7005TV3 | `zte_f7005tv3` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G-EPON, 2×USB | Wired-only |
-| **ZTE** | ZXHN F7015TV3 | `zte_f7015tv3` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, XG-PON, 2×USB | Wired-only |
-| **ZTE** | ZXHN F7015UV3b | `zte_f7015uv3b` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | Wired-only |
-| **ZTE** | ZXHN G7615 | `zte_g7615` | ZX279132, Syzygy dual-UBI | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE) + ZTE Mesh |
-| **ZTE** | ZXHN F7615MV3 | `zte_f7615mv3` | ZX279133, Stage-1 initramfs-only | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE), `.itb` RAM-boot only |
-| **ZTE** | ZXHN F7615MV30 | `zte_f7615mv30` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE) |
-| **ZTE** | ZXHN F7615TV3 | `zte_f7615tv3` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE) |
-| **ZTE** | ZXHN F7615UV3b | `zte_f7615uv3b` | ZX279133, `nand-ubi` | 1×2.5G + 3×GE, 10G PON, 2×USB | MT7916 Wi-Fi 6 (WOE) |
-| **ZTE** | ZXHN G7615AV5 | `zte_g7615av5` | ZX279133, `nand-ubi` | 1×2.5G (ZX279201) + 3×GE, Combo PON | MT7916 Wi-Fi 6 (WOE) + FTTR OLT + Mesh + SR LEDs |
-| **ZTE** | ZXHN G7615V2 | `zte_g7615v2` | ZX279133, `nand-ubi` | 1×2.5G (ZX279201) + 3×GE, 10G PON | MT7916 Wi-Fi 6 (WOE) |
-| **ZTE** | ZXHN G7715V5 | `zte_g7715v5` | ZX279133, `nand-ubi` | 1×2.5G (ZX279201) + 3×GE, 10G PON | QCN9224 Wi-Fi 7 (`ath12k` dual-MAC) |
-
-### 1.4 Platform D: ZTE ZX279128 (`target/linux/zx279128` · ARMv7 Dual Cortex-A9 · 1 Profile)
-
-Ported from `fxfall/ZWRT` to **Linux `7.4` Final** (`kernel2` + 8 MiB `openwrt` SquashFS + 66 MiB UBIFS `rootfs_data` with stock-compatible dual-slot fail-safe `sysupgrade.bin` and RAM-boot `initramfs.uImage`).
-
-| Vendor | Model | Profile | SoC / Flash Layout | Interfaces | Wireless |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **ZTE** | ZXHN Z500 (HW V11) | `zte_zxhn-z500` | ZX279128S, 128 MiB DDR3 / 128 MiB SPI-NAND | 3×GE (WAN + LAN1 + LAN2, on-SoC PPE) | MT7613BE (5 GHz) + MT7603E (2.4 GHz, L2C IO lock) |
-
----
-
-## 2. Core Architecture & Patch Inventory
-
-### 2.1 Airoha AN7581 / AN7583 Stack (`target/linux/airoha` & `package/pon/`)
-- **Optical PON Stack & Multi-Vendor OLT Compatibility**:
-  - Integrates `airoha-pon-frontends` (`en7572` with blank-NVMEM fallback BoB firmware & `paged-bosa` for GN28L95/UX3363), `airoha-xpon`, `airoha-ponctl`, `airoha-pon-daemons`, `airoha-pon-debug`, `luci-app-pon`, and `luci-app-iptv`.
-  - **XG-PON O5 Deactivate / Huawei OLT PLOAMd Hardening**: ACKs zero-delta unicast `Ranging_Time` in O5, handles `Sleep_Allow` (`0x12`) and `Change_Power_Level` (`0x1a`), and logs unmasked unicast rejected PLOAMd payloads for fast OLT diagnosis.
-  - **XG-PON Hitless Multicast GEM Hardware Gate (`multicast_gem_rx`)**: Polls `pon0->mc` (automatically synced by Linux `8021q` across VLANs) and closes multicast GEM reception at the silicon MAC level when no real IGMP/MLD multicast subscribers exist, eliminating unsolicited OLT garbage multicast floods on HG5585F and AN758x without dropping PPPoE.
-  - **SkyHigh SPI-NAND (`S35ML01G3/02G3/04G3`) Premature Ready Workaround**: Implements `SPINAND_PREMATURE_READY_QUIRK` with SkyHigh AN `002-23239`'s 15–25 µs settle confirmation loop across read, continuous read, program, erase, and reset — eliminating spurious UBI bit-flip warnings on Nokia XG-040G-MD / TF / MF.
-- **Native L2B Bridge & Bridged PPPoE PPE Offload (`999-04`) + `luci-app-airoha-npu` v1.4.0**:
-  - Enables native `L2B` PPE hardware offload on BOTH AN7581 and AN7583 for VLAN-aware bridges (`pon0:t <-> lanX:t`), VLAN-subinterface bridges (`pon0.VID <-> lanX`), DSA switch ports (`lan2..lan4`), and pure L2 bridge setups (initializing NPU on `FLOW_BLOCK_BIND`), fixing high CPU usage and sub-line-rate throughput in bridge / downstream-PPPoE modes.
-  - Includes **`luci-app-airoha-npu` v1.4.0** (+ `zh-cn`, `/dev/mem`, BusyBox `devmem`) for live NPU status, Frame Engine counters, PPE offload table inspection, and CPU frequency / PLL monitoring.
-- **USB 3.0 SerDes Fix + Safe 1.4 GHz CPU `turbo-mode` Overclocking**:
-  - Fixed AN7581 (`an7581.dtsi` + `220-07` USB2-only PCIe/USB mux guard) and AN7583 (`an7583.dtsi` + `607-02` `AIROHA_SCU_SSUSB_HSGMII_SEL_USB` init) so USB 3.0 SuperSpeed drives enumerate cleanly.
-  - Preserves factory `smcc_opp0..14` (`500..1200 MHz`) and appends `smcc_opp15..18` (`1250..1400 MHz`, `turbo-mode`, default `boost=0`).
-  - **Wired-Only Tailoring**: Deliberately excludes MT7916/MT7996-only WED / 98K NPU patches so stock NPU firmware loading stays intact on wired-only models, avoids forcing `eip93` (eliminating DMA priority inversion slowdowns), and selects **ARM64 NEON AES** on AN7581 and **ARMv8 Crypto Extensions** on AN7583.
-
-### 2.2 Realtek RTL9617C (Taurus) Linux `7.4` Final Stack (`target/linux/rtl9617c/`)
-- **Clean-Room Taurus SoC, Network & PON Drivers (`files-7.4/`, Linux 7.4 Final)**:
-  - `pinctrl-taurus` (`realtek,taurus-pinctrl`) built-in, OEM `ca-ne` quad GPHY `revB` MCU voltage & SRAM `vpatch`, 2026-12-25 upstream sync (`ace_rx=0` non-ACE WFO RX / WAN DeepQ default + per-channel indirect register serialization locks `ni_ind.c`), Winbond `W25N04KVZEIR` 512 MiB NAND fix, WDS `AP_VLAN` flowtable fallback, and TYFCA1 `700 MHz` default OPP.
-  - **Detached CO-RE BTF (`vmlinux-btf`) + DAE `v2.1.3` + Honk `v0.1.0-beta.8` (`.apk`)**: Full eBPF CO-RE support with `< 16 MiB` uncompressed `Image` and `< 48 MiB` `.itb` compliance.
-  - Source-built Taroko MIPS `pe-offload.bin` + `pe-radio.bin`, `rtw89` AP firmware `0.27.112`, Native ARM64 FXS, Tianyi TYFZA1 FPGA/ASIC FTTR, and full RTL9617C LuCI suite.
-
-### 2.3 ZTE ZX279133 / ZX279132 & ZX279128 Linux `7.4` Final Stack (`target/linux/zte/`, `target/linux/zx279128/`)
-- **ZX279133 / ZX279132 (17 Profiles)**: 90 platform patches on Linux `7.4` Final, native XG-PON/XGS-PON/GPON/10G-EPON (`zte-pond` + multi-BOSA auto-calibration), **NPPT NPU** full-stack hardware offload, Smart SQM v5 + 32 MiB SE-DDR, Zero-polling NPU L7 Audit, Dedicated IPTV, **BTTL SEC/TRNG** 24-algorithm crypto + kTLS, `kmod-npu-tun` XDP TUN offload, **MT7916 Wi-Fi 6 WOE 0-CPU offload** (now including `skyworth_sk-d847n` & `zte_f7615tv3`), **QCN9224 Wi-Fi 7 (`ath12k`)**, **ZX279201 10GBASE-R / FTTR OLT**, and `CONFIG_NF_CONNTRACK_CHAIN_EVENTS=y` for FullCone NAT.
-- **ZX279128 (ZXHN Z500)**: 15 hardware patches + `spi-zx.c` + L2C-310 IO read lock (including serialized `mt76` MMIO reads) + atomic `kernel2`/`openwrt`/`vendor_header` fail-safe `sysupgrade.bin`.
-
-### 2.4 Shared Cross-Platform Features (45 Profiles)
-- **DAE `v2.1.3` + Honk `v0.1.0-beta.8` eBPF Ecosystem** *(all 64-bit targets)*:
-  - Pre-installed **`dae` v2.1.3** + **`luci-app-dae`** + **`luci-lib-daeuniverse`** across Airoha, RTL9617C, and ZTE ZX279133, plus **`honk` v0.1.0-beta.8** (with embedded `doona` Web UI at `:9527`, Clash API, Native API, and NFQUEUE UDP staging) + **`luci-app-honk`** pre-installed on Airoha & ZTE and attached as 1-click `.apk` packages for RTL9617C.
-  - All native **nftables TPROXY (`kmod-nft-tproxy`, `kmod-nf-tproxy`), Socket (`kmod-nft-socket`), NFQUEUE (`kmod-nft-queue`, `kmod-nfnetlink-queue`), and TUN (`kmod-tun` / `kmod-npu-tun`)** kernel modules are preserved across every platform.
-- **OpenONU Frosted-Glass Web UI (`luci-theme-openonu`) + Live 4-Chart Homepage Telemetry**:
-  - Default theme on first boot (Simplified Chinese + HTTPS), 4 HiDPI smooth spline history charts (Real-Time Network Speed RX/TX, CPU Temperature, CPU Frequency, Memory Usage) + active conntrack bar backed by a zero-flash-wear 4-minute RAM ring buffer.
-- **Default Max Conntrack = `65536`**, **FullCone NAT**, **USB 3.0 UASP + Universal Auto-Mount (`anon_mount=1` / `auto_mount=1` / `auto_swap=1`) + Samba 4 NAS**, **WireGuard & Tailscale**.
-
----
-
-## 3. Flashing & Quick Configuration Guide
-
-### 3.1 Airoha AN7581 / AN7583 Installation
-- **UBI Boards (Nokia / FiberHome / Gemtek / ZNXT / UnionMan / H3C)**: Back up `bosa`/`ri`/`factory`/`reservearea`, ensure UBI-capable U-Boot is installed, verify `SHA256SUMS.txt`, and flash `openonu-*-squashfs-sysupgrade.itb`. Access **`https://192.168.1.1`**.
-- **VSOL V2902A-S (`vsol_v2902a-s`)**: First install uses `initramfs-uImage.itb` / `tcboot.bin` / `tclinux.bin` via U-Boot TFTP (`run upgrade_tcboot` and `run upgrade_tclinux`); subsequent upgrades use `*-squashfs-sysupgrade.bin`.
-
-### 3.2 Realtek RTL9617C Installation (FIT `.itb` + Optional `honk` `.apk`)
-1. Back up full NAND flash and verify `cat /tmp/sysinfo/board_name`.
-2. When migrating from ImmortalWrt (`opkg`) to OpenONU (`apk`), **do NOT keep settings** (`sysupgrade -n`). For U-Boot Web Recovery (`http://192.168.0.1`), always use a **1G LAN port**.
-3. **Optional Honk Install on RTL9617C** (`dae` + `vmlinux-btf` + all kmods are already baked in!):
-   ~~~sh
-   apk add --allow-untrusted honk-*.apk luci-app-honk-*.apk
-   ~~~
-
-### 3.3 ZTE ZX279133 / ZX279132 & ZX279128 Installation
-- **ZX279133 / ZX279132**: Back up `parameter tags`, `wlan`, `usercfg`. `zte_g7615` requires Syzygy dual-UBI U-Boot; `zte_f7615mv3` is Stage-1 initramfs-only.
-- **ZX279128 (`zte_zxhn-z500`)**: Boot `*-initramfs.uImage` via U-Boot TFTP (`0x42800040`) first, then run `sysupgrade -n openonu-*-zx279128-generic-zte_zxhn-z500-squashfs-sysupgrade.bin`.
-
-### 3.4 DAE, Honk, USB Auto-Mount, Samba 4, WireGuard & Tailscale
-- **DAE / Honk**: Configure directly in LuCI under **Services → dae** or **Services → honk** (Honk's embedded `doona` UI listens on `http://<router-ip>:9527/`). Note that `dae` and `honk` share the `dae0`/`daens` datapath and cannot run simultaneously (LuCI automatically stops the other when switching).
-- **USB 3.0 Auto-Mount & Samba 4**: Plugged USB drives auto-mount under `/mnt/sd*` automatically; run `smbpasswd -a root` and configure shares in **Services → Network Shares**.
-
----
-
-## 4. Building from Source
-
-### 4.1 Automated Cloud Builds (GitHub Actions)
-- **Airoha AN7581 & AN7583 (17 profiles)**: [`.github/workflows/build-firmware.yml`](.github/workflows/build-firmware.yml)
-- **Realtek RTL9617C Fleet (10 profiles + `honk` `.apk`)**: [`.github/workflows/build-rtl9617c.yml`](.github/workflows/build-rtl9617c.yml)
-- **ZTE ZX279133/ZX279132 (17 profiles) + ZX279128 (ZXHN Z500)**: [`.github/workflows/build-zte.yml`](.github/workflows/build-zte.yml)
-
----
-
-## 5. Credits & License
-
-- Built upon [OpenWrt](https://openwrt.org/), Linux `7.4` Final, and [`OpenWRT-fanboy/OpenW1700k`](https://github.com/OpenWRT-fanboy/OpenW1700k).
-- **Airoha AN7581 / AN7583**: [`pbs05/ponwrt`](https://github.com/pbs05/ponwrt), [`Li-tian-suo/ponwrt-hg5380a`](https://github.com/Li-tian-suo/ponwrt-hg5380a), [`Enceka/luci-app-airoha-npu`](https://github.com/Enceka/luci-app-airoha-npu), and OpenWrt PR `#24847`.
-- **Realtek RTL9617C (Taurus)**: [`lyq1996/rtl9617c-openwrt`](https://github.com/lyq1996/rtl9617c-openwrt), [`crysister/rtl9617c-immortalwrt`](https://github.com/crysister/rtl9617c-immortalwrt), [`crysister/rtl9617c-packages`](https://github.com/crysister/rtl9617c-packages), [`crysister/rtl9617c-toys`](https://github.com/crysister/rtl9617c-toys), and [`LazuliKao/openwrt-fttr`](https://github.com/LazuliKao/openwrt-fttr).
-- **ZTE ZX279133 / ZX279132 / ZX279128**: [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT).
-- **eBPF Proxy Stack**: [`daeuniverse/dae`](https://github.com/daeuniverse/dae), [`daeuniverse/honk`](https://github.com/daeuniverse/honk), and [`daeuniverse/openwrt-packages`](https://github.com/daeuniverse/openwrt-packages).
-- Licensed under **GPL-2.0** (with LuCI components under **Apache-2.0** / **GPL-3.0**). See [`LICENSE`](LICENSE) for details.
+Full upstream features and device support are documented in the [OpenONU README](https://github.com/OpenONU/OpenONU/blob/main/README.md) and its [Chinese version](https://github.com/OpenONU/OpenONU/blob/main/README.zh-CN.md). Licensed under GPL-2.0; see [COPYING](COPYING).

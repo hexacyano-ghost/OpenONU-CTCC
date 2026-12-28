@@ -41,6 +41,72 @@ a general flashing guide.
   restored it. TFTP on this loader was more reliable with blocksize 1468
   and windowsize 16. These are observations for this board.
 
+### Verified installation route (2024 board)
+
+The 2024-05-25 board reached a stable NAND-installed system through this
+route:
+
+1. Break into the stock U-Boot over UART and TFTP-boot an initramfs into
+   RAM. The commands used were:
+
+   ```text
+   tftpboot 0x88000000 <initramfs.itb>
+   fdt addr 0x88000000
+   fdt print /configurations/conf@133
+   bootm 0x88000000#conf@133
+   ```
+
+2. Back up all NAND partitions from the RAM system and verify the copies
+   before any flash write. The tested loader has no `tftpput`, so the
+   backup used `cat /dev/mtdN` over SSH. On this board mtd9 `ubi` was an
+   overlapping view of mtd1+mtd8 and was not backed up separately.
+3. Return to U-Boot, save the kernel1 `bootcmd` shown above with
+   `saveenv`, then TFTP-boot the initramfs again. Linux in this image has
+   no `fw_setenv`. Do this after the backup because `saveenv` writes the
+   U-Boot environment to flash.
+4. Put the tested D840N `squashfs-sysupgrade.bin` in `/tmp`, verify its
+   size and SHA-256, then run `sysupgrade -T` and `sysupgrade`. The
+   tested install kept configuration (no `-n`). SSH can report
+   `ubus call system sysupgrade ... (Connection failed)` while stage2
+   closes it; the serial console printed `sysupgrade successful` and the
+   board rebooted into the NAND system.
+5. After reboot U-Boot read kernel1 from `0x2200000` and booted the FIT
+   at `0x880001e0#conf@133`; the installed system booted from UBI.
+
+The sysupgrade image used for the NAND install was
+`openonu-snapshot-r0-6dc3938-zte-zx279133-skyworth_sk-d840n-squashfs-sysupgrade.bin`
+(58,409,224 bytes, SHA-256
+`d8e06cc54f16ff4388477236685f0d087f71e0984525570badd5f2f60b9acd06`).
+
+The stock initramfs of the tested build (`r0-6dc3938`) could not finish
+a RAM boot on this 512 MiB board: its `/init` copied the whole ~189 MiB
+rootfs into a second tmpfs, and `cp` was OOM-killed. The working RAM
+image was repacked so `/init` ran `/sbin/init` directly and fed the
+watchdog before starting procd. Its `/init` body was:
+
+```sh
+#!/bin/sh
+export INITRAMFS=1
+(
+  while true; do
+    if { exec 3>/dev/watchdog; } 2>/dev/null; then
+      while true; do printf 'X' >&3; sleep 5; done
+    fi
+    sleep 1
+  done
+) &
+exec /sbin/init
+```
+
+The repacked cpio also contained static `/dev/null` (1,3),
+`/dev/console` (5,1) and `/dev/watchdog` (10,130) nodes. The initrd data
+and the crc32/sha1 hash nodes in the FIT were then updated and the FIT
+was rebuilt. The lab RAM initramfs also contained an authorized SSH key;
+it is not included here. The NAND-installed system boots from UBI and
+does not use this `/init`, so it is unaffected by the OOM issue. The
+U-Boot prompt could reset after an idle period; network setup, TFTP, FDT
+checks and `bootm` were sent as one `run` command.
+
 ## CTC OAM
 
 - The working PON mode was `10gepon_asym`. The deployment used
